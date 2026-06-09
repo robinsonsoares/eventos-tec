@@ -11,22 +11,19 @@ import java.util.Date;
 import java.util.UUID;
 
 public interface EventRepository extends JpaRepository<Event, UUID> {
-    @Query("SELECT e FROM Event e WHERE e.date >= :currentDate")
+    @Query("SELECT e FROM Event e LEFT JOIN FETCH e.address a WHERE e.date >= :currentDate")
     public Page<Event> findUpcomingEvents(@Param("currentDate")Date currentDate, Pageable pageable);
 
     @Query("SELECT e FROM Event e " +
             "LEFT JOIN e.address a " +
-            "WHERE e.date >= :currentDate AND " +
-            "(:title IS NULL OR e.tittle LIKE %:tittle%) AND " +
-            "(:city IS NULL OR e.city LIKE %:city%) AND " +
-            "(:uf IS NULL OR e.uf LIKE %:uf%) AND " +
-            "(:startedDate IS NULL OR e.date >= :startedDate) AND " +
-            "(:endDate IS NULL OR e.date >= :endDate)")
-    public Page<Event> findFilteredEvents(@Param("currentDate")Date currentDate,
-                                          @Param("tittle") String tittle,
+            "WHERE (:title = '' OR e.title LIKE %:title%) AND " +
+            "(:city = '' OR a.city LIKE %:city%) AND " +
+            "(:uf = '' OR a.uf LIKE %:uf%) AND " +
+            "(e.date >= :startDate) AND (e.date <= :endDate)")
+    public Page<Event> findFilteredEvents(@Param("title") String title,
                                           @Param("city") String city,
                                           @Param("uf") String uf,
-                                          @Param("startDate") String startDate,
-                                          @Param("endDate") String endDate,
+                                          @Param("startDate") Date startDate,
+                                          @Param("endDate") Date endDate,
                                           Pageable pageable);
 }
